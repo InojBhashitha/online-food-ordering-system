@@ -4,6 +4,8 @@ import atlantafx.base.controls.*;
 import atlantafx.base.theme.Styles;
 import com.foodorder.menu.service.MenuService;
 import com.foodorder.menu.ui.MenuCatalogView;
+import com.foodorder.order.service.OrderService;
+import com.foodorder.order.ui.OrderView;
 import com.foodorder.user.model.Admin;
 import com.foodorder.user.model.Customer;
 import com.foodorder.user.model.DeliveryRider;
@@ -28,6 +30,7 @@ import java.util.List;
 public class MainLayoutView extends BorderPane {
     private final UserService userService;
     private final MenuService menuService;
+    private final OrderService orderService;
     private final User currentUser;
     private final Runnable onLogout;
 
@@ -40,9 +43,10 @@ public class MainLayoutView extends BorderPane {
     private Label sidebarInitialsLabel;
     private String searchQuery = "";
 
-    public MainLayoutView(UserService userService, MenuService menuService, User currentUser, Runnable onLogout) {
+    public MainLayoutView(UserService userService, MenuService menuService, OrderService orderService, User currentUser, Runnable onLogout) {
         this.userService = userService;
         this.menuService = menuService;
+        this.orderService = orderService;
         this.currentUser = currentUser;
         this.onLogout = onLogout;
 
@@ -104,6 +108,10 @@ public class MainLayoutView extends BorderPane {
         if (perms.contains("BROWSE_MENU") || perms.contains("MANAGE_MENU_CATALOG")) {
             Button menuCatalogBtn = createNavBtn("Menu & Food Catalog", this::showMenuCatalogPage);
             navMenu.getChildren().add(menuCatalogBtn);
+        }
+        if (perms.contains("PLACE_ORDER") || perms.contains("VIEW_ALL_ORDERS")) {
+            Button ordersBtn = createNavBtn("Orders & Payments", this::showOrdersPage);
+            navMenu.getChildren().add(ordersBtn);
         }
 
         Button permsBtn = createNavBtn("Role & Permissions", this::showPermissionsPage);
@@ -188,10 +196,14 @@ public class MainLayoutView extends BorderPane {
     // --- Page 1: Polymorphic Role Dashboard ---
     private void showOverviewPage() {
         pageTitleLabel.setText("Overview Dashboard");
+        int orderMetric = currentUser instanceof Admin
+                ? orderService.getAllOrders().size()
+                : orderService.getOrdersByCustomer(currentUser.getId()).size();
         Node dashboardNode = RoleDashboardFactory.createView(
                 currentUser,
                 userService.getAllUsers().size(),
-                menuService.getAllItems().size()
+                menuService.getAllItems().size(),
+                orderMetric
         );
         contentArea.getChildren().setAll(dashboardNode);
     }
@@ -200,6 +212,12 @@ public class MainLayoutView extends BorderPane {
     private void showMenuCatalogPage() {
         pageTitleLabel.setText("Menu & Food Catalog");
         contentArea.getChildren().setAll(new MenuCatalogView(menuService, currentUser));
+    }
+
+    // --- Page 1C: Member 3 Orders & Payments ---
+    private void showOrdersPage() {
+        pageTitleLabel.setText("Orders & Payments");
+        contentArea.getChildren().setAll(new OrderView(orderService, menuService, currentUser));
     }
 
     // --- Page 2: Polymorphic Role & Permissions ---

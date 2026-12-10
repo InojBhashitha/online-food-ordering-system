@@ -20,7 +20,10 @@ Domain models and business logic are strictly separated from the JavaFX UI layer
   - `model` (Zero UI imports): `abstract class MenuItem` (private `basePrice > 0` and `stock >= 0` validation) extended by `FoodItem`, `BeverageItem` (+8% tax), and `ComboMeal` (-% combo discount), each overriding `calculateFinalPrice()`
   - `service` (Zero UI imports): `MenuService` with overloaded `searchMenu(String name)` vs `searchMenu(String category, double maxPrice)`, category filtering, and full CRUD persisted to `data/menu.csv`
   - `ui`: `MenuCatalogView` with AtlantaFX menu cards, dual overloaded search modes, category chips, and Admin Menu CRUD `TableView`
-- `com.foodorder.order` — **Member 3: Order & Payment Engine** (Package ready)
+- `com.foodorder.order` — **Member 3: Order & Payment Engine (Implemented)**
+  - `model` (Zero UI imports): `interface Payable` implemented by `CardPayment` (16-digit card/CVV validation) and `CashOnDelivery` (+LKR 100 COD service fee), `OrderItem`, and `Order` (Composition: `Order` *has-a* `List<OrderItem>`, overloaded `calculateTotal()` vs `calculateTotal(String promoCode)`, and private encapsulated status transitions)
+  - `service` (Zero UI imports): `OrderService` with stock verification/deduction, order creation, history lookup, status updates, and cancellation with stock restore (`data/orders.csv`)
+  - `ui`: `OrderView` with AtlantaFX cart builder, live promo total preview, Card/COD payment switcher, customer order history, and Admin order CRUD table
 - `com.foodorder.delivery` — **Member 4: Delivery & Dispatch** (Package ready)
 
 ## How to Run

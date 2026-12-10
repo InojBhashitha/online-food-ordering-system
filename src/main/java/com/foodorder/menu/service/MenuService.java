@@ -152,6 +152,23 @@ public class MenuService {
     }
 
     /**
+     * Adjusts stock when an order is placed (negative delta) or cancelled (positive delta).
+     */
+    public void adjustStock(String id, int delta) {
+        MenuItem item = findById(id);
+        if (item == null) {
+            throw new IllegalArgumentException("Menu item not found: " + id);
+        }
+        int updatedStock = item.getStock() + delta;
+        if (updatedStock < 0) {
+            throw new IllegalArgumentException("Insufficient stock for '" + item.getName()
+                    + "' (Available: " + item.getStock() + ").");
+        }
+        item.setStock(updatedStock);
+        saveMenu();
+    }
+
+    /**
      * DELETE: Remove a menu item by ID.
      */
     public boolean deleteMenuItem(String id) {
