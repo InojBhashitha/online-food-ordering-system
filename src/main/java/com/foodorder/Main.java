@@ -1,5 +1,6 @@
 package com.foodorder;
 
+import com.foodorder.delivery.service.DeliveryService;
 import com.foodorder.menu.service.MenuService;
 import com.foodorder.order.service.OrderService;
 import com.foodorder.user.model.User;
@@ -18,6 +19,7 @@ public class Main extends Application {
     private UserService userService;
     private MenuService menuService;
     private OrderService orderService;
+    private DeliveryService deliveryService;
     private Stage primaryStage;
     private Scene mainScene;
 
@@ -27,6 +29,7 @@ public class Main extends Application {
         this.userService = new UserService();
         this.menuService = new MenuService();
         this.orderService = new OrderService(this.menuService);
+        this.deliveryService = new DeliveryService(this.orderService, this.userService);
         this.primaryStage = stage;
 
         AuthView authView = new AuthView(userService, this::openWorkspace);
@@ -40,7 +43,9 @@ public class Main extends Application {
     }
 
     private void openWorkspace(User authenticatedUser) {
-        MainLayoutView workspace = new MainLayoutView(userService, menuService, orderService, authenticatedUser, this::showAuthScreen);
+        MainLayoutView workspace = new MainLayoutView(
+                userService, menuService, orderService, deliveryService, authenticatedUser, this::showAuthScreen
+        );
         mainScene.setRoot(workspace);
         primaryStage.setTitle("QuickBite — " + authenticatedUser.getRoleName() + " (" + authenticatedUser.getName() + ")");
     }

@@ -1,0 +1,2 @@
+# deliveryId|orderId|customerId|customerName|riderId|riderName|vehicle|zone|method|distanceKm|fee|status|assignedAt
+DEL-101|ORD-1002|U101|Inoj Bhashitha|U102|Kasun Perera|WP-BC-4521|Colombo Central|EXPRESS|3.5|527.50|ASSIGNED|2026-12-10 15:50

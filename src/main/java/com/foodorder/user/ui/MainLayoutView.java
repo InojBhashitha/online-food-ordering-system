@@ -2,6 +2,8 @@ package com.foodorder.user.ui;
 
 import atlantafx.base.controls.*;
 import atlantafx.base.theme.Styles;
+import com.foodorder.delivery.service.DeliveryService;
+import com.foodorder.delivery.ui.DeliveryView;
 import com.foodorder.menu.service.MenuService;
 import com.foodorder.menu.ui.MenuCatalogView;
 import com.foodorder.order.service.OrderService;
@@ -31,6 +33,7 @@ public class MainLayoutView extends BorderPane {
     private final UserService userService;
     private final MenuService menuService;
     private final OrderService orderService;
+    private final DeliveryService deliveryService;
     private final User currentUser;
     private final Runnable onLogout;
 
@@ -43,10 +46,13 @@ public class MainLayoutView extends BorderPane {
     private Label sidebarInitialsLabel;
     private String searchQuery = "";
 
-    public MainLayoutView(UserService userService, MenuService menuService, OrderService orderService, User currentUser, Runnable onLogout) {
+    public MainLayoutView(UserService userService, MenuService menuService,
+                          OrderService orderService, DeliveryService deliveryService,
+                          User currentUser, Runnable onLogout) {
         this.userService = userService;
         this.menuService = menuService;
         this.orderService = orderService;
+        this.deliveryService = deliveryService;
         this.currentUser = currentUser;
         this.onLogout = onLogout;
 
@@ -112,6 +118,15 @@ public class MainLayoutView extends BorderPane {
         if (perms.contains("PLACE_ORDER") || perms.contains("VIEW_ALL_ORDERS")) {
             Button ordersBtn = createNavBtn("Orders & Payments", this::showOrdersPage);
             navMenu.getChildren().add(ordersBtn);
+        }
+        if (perms.contains("TRACK_DELIVERY")
+                || perms.contains("ASSIGN_DELIVERY_RIDERS")
+                || perms.contains("VIEW_ASSIGNED_DELIVERIES")) {
+            String navLabel = perms.contains("ASSIGN_DELIVERY_RIDERS") ? "Delivery & Dispatch"
+                    : perms.contains("VIEW_ASSIGNED_DELIVERIES") ? "Assigned Deliveries"
+                    : "Delivery Tracking";
+            Button deliveryBtn = createNavBtn(navLabel, this::showDeliveryPage);
+            navMenu.getChildren().add(deliveryBtn);
         }
 
         Button permsBtn = createNavBtn("Role & Permissions", this::showPermissionsPage);
@@ -199,11 +214,17 @@ public class MainLayoutView extends BorderPane {
         int orderMetric = currentUser instanceof Admin
                 ? orderService.getAllOrders().size()
                 : orderService.getOrdersByCustomer(currentUser.getId()).size();
+        int deliveryMetric = currentUser instanceof Admin
+                ? deliveryService.getAllDeliveries().size()
+                : currentUser instanceof DeliveryRider
+                ? deliveryService.getDeliveriesByRider(currentUser.getId()).size()
+                : deliveryService.getDeliveriesByCustomer(currentUser.getId()).size();
         Node dashboardNode = RoleDashboardFactory.createView(
                 currentUser,
                 userService.getAllUsers().size(),
                 menuService.getAllItems().size(),
-                orderMetric
+                orderMetric,
+                deliveryMetric
         );
         contentArea.getChildren().setAll(dashboardNode);
     }
@@ -218,6 +239,12 @@ public class MainLayoutView extends BorderPane {
     private void showOrdersPage() {
         pageTitleLabel.setText("Orders & Payments");
         contentArea.getChildren().setAll(new OrderView(orderService, menuService, currentUser));
+    }
+
+    // --- Page 1D: Member 4 Delivery & Dispatch ---
+    private void showDeliveryPage() {
+        pageTitleLabel.setText("Delivery & Dispatch");
+        contentArea.getChildren().setAll(new DeliveryView(deliveryService, currentUser));
     }
 
     // --- Page 2: Polymorphic Role & Permissions ---

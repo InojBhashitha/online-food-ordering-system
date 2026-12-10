@@ -24,7 +24,10 @@ Domain models and business logic are strictly separated from the JavaFX UI layer
   - `model` (Zero UI imports): `interface Payable` implemented by `CardPayment` (16-digit card/CVV validation) and `CashOnDelivery` (+LKR 100 COD service fee), `OrderItem`, and `Order` (Composition: `Order` *has-a* `List<OrderItem>`, overloaded `calculateTotal()` vs `calculateTotal(String promoCode)`, and private encapsulated status transitions)
   - `service` (Zero UI imports): `OrderService` with stock verification/deduction, order creation, history lookup, status updates, and cancellation with stock restore (`data/orders.csv`)
   - `ui`: `OrderView` with AtlantaFX cart builder, live promo total preview, Card/COD payment switcher, customer order history, and Admin order CRUD table
-- `com.foodorder.delivery` — **Member 4: Delivery & Dispatch** (Package ready)
+- `com.foodorder.delivery` — **Member 4: Delivery & Dispatch (Implemented)**
+  - `model` (Zero UI imports): `abstract class DeliveryMethod` extended by `StandardDelivery` and `ExpressDelivery` (overriding `calculateDeliveryFee(double distance)` and `estimateTime()`), and `DeliveryAssignment` (linking `Order` + `DeliveryRider` with private status locks preventing `DELIVERED` before `PICKED_UP`)
+  - `service` (Zero UI imports): `DeliveryService` with overloaded `assignRider(String orderId)` vs `assignRider(String orderId, String zone)`, Order status sync (`OUT_FOR_DELIVERY` / `COMPLETED`), and full Delivery CRUD persisted to `data/deliveries.csv`
+  - `ui`: `DeliveryView` providing AtlantaFX Admin Dispatch Center, Rider Assigned Deliveries Queue, and Customer 3-Stage Live Tracking
 
 ## How to Run
 

@@ -24,18 +24,19 @@ public final class RoleDashboardFactory {
     private RoleDashboardFactory() {
     }
 
-    public static Node createView(User user, int totalUsersCount, int totalMenuItemsCount, int orderCount) {
+    public static Node createView(User user, int totalUsersCount, int totalMenuItemsCount,
+                                  int orderCount, int deliveryCount) {
         // Polymorphic dispatch using overridden getDashboardView() from pure domain model
         return switch (user.getDashboardView()) {
-            case "ADMIN_DASHBOARD" -> buildAdminDashboard(user, totalUsersCount, totalMenuItemsCount, orderCount);
-            case "RIDER_DASHBOARD" -> buildRiderDashboard(user);
-            case "CUSTOMER_DASHBOARD" -> buildCustomerDashboard(user, totalMenuItemsCount, orderCount);
-            default -> buildCustomerDashboard(user, totalMenuItemsCount, orderCount);
+            case "ADMIN_DASHBOARD" -> buildAdminDashboard(user, totalUsersCount, totalMenuItemsCount, orderCount, deliveryCount);
+            case "RIDER_DASHBOARD" -> buildRiderDashboard(user, deliveryCount);
+            case "CUSTOMER_DASHBOARD" -> buildCustomerDashboard(user, totalMenuItemsCount, orderCount, deliveryCount);
+            default -> buildCustomerDashboard(user, totalMenuItemsCount, orderCount, deliveryCount);
         };
     }
 
     // --- Customer Dashboard View ---
-    private static Node buildCustomerDashboard(User user, int totalMenuItemsCount, int customerOrderCount) {
+    private static Node buildCustomerDashboard(User user, int totalMenuItemsCount, int customerOrderCount, int customerDeliveryCount) {
         String address = (user instanceof Customer c) ? c.getDeliveryAddress() : "Not Specified";
 
         VBox root = new VBox(20);
@@ -54,7 +55,7 @@ public final class RoleDashboardFactory {
         HBox kpiRow = new HBox(16,
                 createMetricCard("Menu & Catalog", totalMenuItemsCount + " Items Live", "Open 'Menu & Food Catalog' in sidebar"),
                 createMetricCard("Orders & Checkout", customerOrderCount + " Orders", "Place orders with Card, COD & Promos"),
-                createMetricCard("Live Tracking", "Rider Status", "Real-time Delivery Updates (Member 4)")
+                createMetricCard("Live Tracking", customerDeliveryCount + " Deliveries", "Track rider & ETA in 'Delivery Tracking'")
         );
 
         // Featured Cuisines Card
@@ -78,7 +79,8 @@ public final class RoleDashboardFactory {
     }
 
     // --- Admin Dashboard View ---
-    private static Node buildAdminDashboard(User user, int totalUsersCount, int totalMenuItemsCount, int totalOrdersCount) {
+    private static Node buildAdminDashboard(User user, int totalUsersCount, int totalMenuItemsCount,
+                                            int totalOrdersCount, int totalDeliveriesCount) {
         VBox root = new VBox(20);
 
         Card heroCard = new Card();
@@ -91,9 +93,9 @@ public final class RoleDashboardFactory {
         heroCard.setBody(heroTile);
 
         HBox kpiRow = new HBox(16,
-                createMetricCard("Registered Accounts", totalUsersCount + " Users", "Manage accounts in 'Manage Users'"),
-                createMetricCard("Catalog Module", totalMenuItemsCount + " Menu Items", "Manage food, drinks & combos in sidebar"),
-                createMetricCard("Order Engine", totalOrdersCount + " Total Orders", "Track payments & status in 'Orders & Payments'")
+                createMetricCard("Users & Catalog", totalUsersCount + " Users / " + totalMenuItemsCount + " Items", "Full User & Menu CRUD active"),
+                createMetricCard("Order Engine", totalOrdersCount + " Total Orders", "Track payments & status in 'Orders & Payments'"),
+                createMetricCard("Delivery & Dispatch", totalDeliveriesCount + " Dispatched", "Assign riders & zones in 'Delivery & Dispatch'")
         );
 
         Card statusCard = new Card();
@@ -114,7 +116,7 @@ public final class RoleDashboardFactory {
     }
 
     // --- Delivery Rider Dashboard View ---
-    private static Node buildRiderDashboard(User user) {
+    private static Node buildRiderDashboard(User user, int assignedDeliveriesCount) {
         DeliveryRider rider = (user instanceof DeliveryRider r) ? r : null;
         String vehicle = rider != null ? rider.getVehicleNumber() : "Unassigned";
 
@@ -151,7 +153,7 @@ public final class RoleDashboardFactory {
 
         HBox kpiRow = new HBox(16,
                 createMetricCard("Registered Vehicle", vehicle, "Verified Fleet Registration"),
-                createMetricCard("Delivery Queue", "Awaiting Assignment", "Connected to Dispatch Module (Member 4)"),
+                createMetricCard("Assigned Deliveries", assignedDeliveriesCount + " Tasks", "Open 'Assigned Deliveries' in sidebar"),
                 createMetricCard("Status Locks", "Pick Up -> Deliver", "Protected delivery state transitions")
         );
 
