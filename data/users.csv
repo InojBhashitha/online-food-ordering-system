@@ -1,0 +1,4 @@
+# id|role|name|email|phone|passwordHash|extraDetail
+U100|ADMIN|System Admin|admin@food.com|0771111111|240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9|
+U101|CUSTOMER|Inoj Bhashitha|inoj@food.com|0772222222|9b8769a4a742959a2d0298c36fb70623f2dfacda8436237df08d8dfd5b37374c|Colombo 07
+U102|RIDER|Kasun Perera|rider@food.com|0773333333|e85978062768502c68bfd953d2d3793cf799b6abe697543512d8bc41bc60e210|WP-BC-4521
