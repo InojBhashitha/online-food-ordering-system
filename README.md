@@ -1,30 +1,31 @@
 # Online Food Ordering and Delivery System
 
-NIBM Object-Oriented Programming (OOP) Coursework — Standalone Java Swing Application.
+NIBM Object-Oriented Programming (OOP) Coursework — Standalone JavaFX Application styled with **AtlantaFX**.
 
-## Project Structure (4-Member Modular Design)
+## Architecture & Separation of Concerns
 
-- `com.foodorder.user` — **Member 1: User & Role Management** (Implemented)
-  - **Abstraction & Inheritance**: `abstract class User` extended by `Customer`, `Admin`, and `DeliveryRider`
-  - **Polymorphism (Method Overriding)**: `getDashboardView()` and `getPermissions()` overridden per role
-  - **Polymorphism (Method Overloading)**: `login(String email, String password)` vs `login(String phone, int otp)` in `UserService`
-  - **Encapsulation & CRUD**: Private fields with validation & SHA-256 password hashing in `User`; full Registration, Role/Permission View, Profile Update, and Account Delete persisted to `data/users.csv`
+Domain models and business logic are strictly separated from the JavaFX UI layer:
+
+- `com.foodorder.user.model` — **Pure OOP Domain Models (Zero UI imports)**
+  - `abstract class User`: Private fields, input validation, private SHA-256 password hashing, and abstract `getRoleName()`, `getDashboardView()`, and `getPermissions()`
+  - `Customer extends User`, `Admin extends User`, `DeliveryRider extends User`: Override `getDashboardView()` and `getPermissions()` per role
+- `com.foodorder.user.service` — **Business Logic & Persistence (Zero UI imports)**
+  - `UserService`: Overloaded `login(String email, String password)` vs `login(String phone, int otp)` and full User CRUD persisted to `data/users.csv`
+- `com.foodorder.user.ui` — **Clean JavaFX + AtlantaFX UI Layer**
+  - `ThemeManager`: Live theme switcher (`Primer Light`, `Primer Dark`, `Cupertino Light`, `Cupertino Dark`, `Nord`, `Dracula`)
+  - `AuthView`: Segmented pill login (`Email`, `Phone + OTP`, `Create Account`) + quick demo login bar
+  - `RoleDashboardFactory`: Maps `user.getDashboardView()` to role-specific AtlantaFX cards & tiles
+  - `MainLayoutView`: Sidebar workspace, Role & Permissions tiles, Profile settings + Danger Zone, and Admin CRUD `TableView`
 - `com.foodorder.menu` — **Member 2: Menu & Food Catalog** (Package ready)
 - `com.foodorder.order` — **Member 3: Order & Payment Engine** (Package ready)
 - `com.foodorder.delivery` — **Member 4: Delivery & Dispatch** (Package ready)
 
 ## How to Run
 
-### Using Maven
 ```bash
 mvn compile exec:java
 ```
-
-### Using plain `javac` / `java`
-```bash
-javac -d out $(find src/main/java -name "*.java")
-java -cp out com.foodorder.Main
-```
+*(or `mvn javafx:run`)*
 
 ## Default Demo Accounts
 

@@ -1,19 +1,20 @@
 package com.foodorder.user.model;
 
-import javax.swing.JPanel;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
 
 /**
- * Abstract base class representing a system user.
+ * Pure Domain Model: Abstract base class representing a system user.
+ * Contains ZERO UI code (strict separation of concerns).
+ *
  * Demonstrates:
  * - Abstraction (abstract class + abstract methods)
- * - Encapsulation (private fields, password hashing & validation)
+ * - Encapsulation (private fields, input validation, private SHA-256 password hashing)
  */
 public abstract class User {
-    private String id;
+    private final String id;
     private String name;
     private String email;
     private String phone;
@@ -35,14 +36,20 @@ public abstract class User {
         this(id, name, email, phone, rawPassword, false);
     }
 
-    // --- Polymorphic methods (Overridden by each role subclass) ---
+    // --- Polymorphic Methods (Overridden by Customer, Admin, DeliveryRider) ---
+
     public abstract String getRoleName();
+
+    /**
+     * Returns the logical dashboard view identifier for this role.
+     * The UI layer maps this view key to the corresponding JavaFX screen.
+     */
+    public abstract String getDashboardView();
 
     public abstract List<String> getPermissions();
 
-    public abstract JPanel getDashboardView();
+    // --- Encapsulation: Private SHA-256 Password Hashing & Validation ---
 
-    // --- Encapsulation: Private password hashing & validation ---
     private static String hashPassword(String rawPassword) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
@@ -80,6 +87,7 @@ public abstract class User {
     }
 
     // --- Encapsulated Getters & Setters with Validation ---
+
     public String getId() {
         return id;
     }
@@ -117,9 +125,6 @@ public abstract class User {
         this.phone = phone.trim();
     }
 
-    /**
-     * Extra role-specific attribute stored in CSV (e.g., delivery address or vehicle number).
-     */
     public String getExtraDetail() {
         return "";
     }
