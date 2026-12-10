@@ -6,10 +6,14 @@ import com.foodorder.user.ui.AuthFrame;
 import javax.swing.*;
 
 /**
- * Main Entry Point for the Online Food Ordering and Delivery System.
+ * Main Entry Point for QuickBite — Online Food Ordering and Delivery System.
  */
 public class Main {
     public static void main(String[] args) {
+        // Enable crisp LCD font anti-aliasing across Linux, Windows, and macOS
+        System.setProperty("awt.useSystemAAFontSettings", "on");
+        System.setProperty("swing.aatext", "true");
+
         SwingUtilities.invokeLater(() -> {
             try {
                 UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
