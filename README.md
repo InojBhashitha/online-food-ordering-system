@@ -16,7 +16,10 @@ Domain models and business logic are strictly separated from the JavaFX UI layer
   - `AuthView`: Segmented pill login (`Email`, `Phone + OTP`, `Create Account`) + quick demo login bar
   - `RoleDashboardFactory`: Maps `user.getDashboardView()` to role-specific AtlantaFX cards & tiles
   - `MainLayoutView`: Sidebar workspace, Role & Permissions tiles, Profile settings + Danger Zone, and Admin CRUD `TableView`
-- `com.foodorder.menu` — **Member 2: Menu & Food Catalog** (Package ready)
+- `com.foodorder.menu` — **Member 2: Menu & Food Catalog (Implemented)**
+  - `model` (Zero UI imports): `abstract class MenuItem` (private `basePrice > 0` and `stock >= 0` validation) extended by `FoodItem`, `BeverageItem` (+8% tax), and `ComboMeal` (-% combo discount), each overriding `calculateFinalPrice()`
+  - `service` (Zero UI imports): `MenuService` with overloaded `searchMenu(String name)` vs `searchMenu(String category, double maxPrice)`, category filtering, and full CRUD persisted to `data/menu.csv`
+  - `ui`: `MenuCatalogView` with AtlantaFX menu cards, dual overloaded search modes, category chips, and Admin Menu CRUD `TableView`
 - `com.foodorder.order` — **Member 3: Order & Payment Engine** (Package ready)
 - `com.foodorder.delivery` — **Member 4: Delivery & Dispatch** (Package ready)
 

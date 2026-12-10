@@ -24,18 +24,18 @@ public final class RoleDashboardFactory {
     private RoleDashboardFactory() {
     }
 
-    public static Node createView(User user, int totalUsersCount) {
+    public static Node createView(User user, int totalUsersCount, int totalMenuItemsCount) {
         // Polymorphic dispatch using overridden getDashboardView() from pure domain model
         return switch (user.getDashboardView()) {
-            case "ADMIN_DASHBOARD" -> buildAdminDashboard(user, totalUsersCount);
+            case "ADMIN_DASHBOARD" -> buildAdminDashboard(user, totalUsersCount, totalMenuItemsCount);
             case "RIDER_DASHBOARD" -> buildRiderDashboard(user);
-            case "CUSTOMER_DASHBOARD" -> buildCustomerDashboard(user);
-            default -> buildCustomerDashboard(user);
+            case "CUSTOMER_DASHBOARD" -> buildCustomerDashboard(user, totalMenuItemsCount);
+            default -> buildCustomerDashboard(user, totalMenuItemsCount);
         };
     }
 
     // --- Customer Dashboard View ---
-    private static Node buildCustomerDashboard(User user) {
+    private static Node buildCustomerDashboard(User user, int totalMenuItemsCount) {
         String address = (user instanceof Customer c) ? c.getDeliveryAddress() : "Not Specified";
 
         VBox root = new VBox(20);
@@ -52,7 +52,7 @@ public final class RoleDashboardFactory {
 
         // 3 Module Overview Cards
         HBox kpiRow = new HBox(16,
-                createMetricCard("Menu & Catalog", "Explore Meals", "Food, Beverages & Combo Deals (Member 2)"),
+                createMetricCard("Menu & Catalog", totalMenuItemsCount + " Items Live", "Open 'Menu & Food Catalog' in sidebar"),
                 createMetricCard("Orders & Checkout", "Fast Payment", "Card & Cash on Delivery (Member 3)"),
                 createMetricCard("Live Tracking", "Rider Status", "Real-time Delivery Updates (Member 4)")
         );
@@ -78,7 +78,7 @@ public final class RoleDashboardFactory {
     }
 
     // --- Admin Dashboard View ---
-    private static Node buildAdminDashboard(User user, int totalUsersCount) {
+    private static Node buildAdminDashboard(User user, int totalUsersCount, int totalMenuItemsCount) {
         VBox root = new VBox(20);
 
         Card heroCard = new Card();
@@ -92,7 +92,7 @@ public final class RoleDashboardFactory {
 
         HBox kpiRow = new HBox(16,
                 createMetricCard("Registered Accounts", totalUsersCount + " Users", "Manage accounts in 'Manage Users'"),
-                createMetricCard("Catalog Module", "Menu Oversight", "Pricing, stock & combo rules (Member 2)"),
+                createMetricCard("Catalog Module", totalMenuItemsCount + " Menu Items", "Manage food, drinks & combos in sidebar"),
                 createMetricCard("Orders & Fleet", "Dispatch Ready", "Payments & rider zones (Members 3 & 4)")
         );
 

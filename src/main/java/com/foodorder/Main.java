@@ -1,5 +1,6 @@
 package com.foodorder;
 
+import com.foodorder.menu.service.MenuService;
 import com.foodorder.user.model.User;
 import com.foodorder.user.service.UserService;
 import com.foodorder.user.ui.AuthView;
@@ -14,6 +15,7 @@ import javafx.stage.Stage;
  */
 public class Main extends Application {
     private UserService userService;
+    private MenuService menuService;
     private Stage primaryStage;
     private Scene mainScene;
 
@@ -21,6 +23,7 @@ public class Main extends Application {
     public void start(Stage stage) {
         ThemeManager.applyDefaultTheme();
         this.userService = new UserService();
+        this.menuService = new MenuService();
         this.primaryStage = stage;
 
         AuthView authView = new AuthView(userService, this::openWorkspace);
@@ -34,7 +37,7 @@ public class Main extends Application {
     }
 
     private void openWorkspace(User authenticatedUser) {
-        MainLayoutView workspace = new MainLayoutView(userService, authenticatedUser, this::showAuthScreen);
+        MainLayoutView workspace = new MainLayoutView(userService, menuService, authenticatedUser, this::showAuthScreen);
         mainScene.setRoot(workspace);
         primaryStage.setTitle("QuickBite — " + authenticatedUser.getRoleName() + " (" + authenticatedUser.getName() + ")");
     }

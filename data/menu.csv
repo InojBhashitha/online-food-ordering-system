@@ -1,0 +1,10 @@
+# id|type|name|category|basePrice|stock|extraDetail
+M101|FOOD|Crispy Chicken Burger|Burgers|950.00|25|Spicy
+M102|FOOD|Double Cheese Smash Burger|Burgers|1350.00|18|Regular
+M103|FOOD|Margherita Woodfired Pizza|Pizza|1850.00|12|Vegetarian
+M104|FOOD|Tandoori Chicken Pizza|Pizza|2250.00|10|Spicy
+M105|FOOD|Chicken Kottu Bowl|Asian|1100.00|30|Chef Special
+M106|BEVERAGE|Iced Caramel Latte|Beverages|650.00|40|350
+M107|BEVERAGE|Fresh Lime & Mint Mojito|Beverages|480.00|35|400
+M108|COMBO|Burger + Fries + Cola Feast|Combos|1800.00|15|15.0
+M109|COMBO|Family Pizza & Drinks Bundle|Combos|4200.00|8|20.0

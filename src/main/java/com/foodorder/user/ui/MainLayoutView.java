@@ -2,6 +2,8 @@ package com.foodorder.user.ui;
 
 import atlantafx.base.controls.*;
 import atlantafx.base.theme.Styles;
+import com.foodorder.menu.service.MenuService;
+import com.foodorder.menu.ui.MenuCatalogView;
 import com.foodorder.user.model.Admin;
 import com.foodorder.user.model.Customer;
 import com.foodorder.user.model.DeliveryRider;
@@ -25,6 +27,7 @@ import java.util.List;
  */
 public class MainLayoutView extends BorderPane {
     private final UserService userService;
+    private final MenuService menuService;
     private final User currentUser;
     private final Runnable onLogout;
 
@@ -37,8 +40,9 @@ public class MainLayoutView extends BorderPane {
     private Label sidebarInitialsLabel;
     private String searchQuery = "";
 
-    public MainLayoutView(UserService userService, User currentUser, Runnable onLogout) {
+    public MainLayoutView(UserService userService, MenuService menuService, User currentUser, Runnable onLogout) {
         this.userService = userService;
+        this.menuService = menuService;
         this.currentUser = currentUser;
         this.onLogout = onLogout;
 
@@ -94,9 +98,17 @@ public class MainLayoutView extends BorderPane {
 
         VBox navMenu = new VBox(6);
         Button overviewBtn = createNavBtn("Overview Dashboard", this::showOverviewPage);
+        navMenu.getChildren().add(overviewBtn);
+
+        List<String> perms = currentUser.getPermissions();
+        if (perms.contains("BROWSE_MENU") || perms.contains("MANAGE_MENU_CATALOG")) {
+            Button menuCatalogBtn = createNavBtn("Menu & Food Catalog", this::showMenuCatalogPage);
+            navMenu.getChildren().add(menuCatalogBtn);
+        }
+
         Button permsBtn = createNavBtn("Role & Permissions", this::showPermissionsPage);
         Button profileBtn = createNavBtn("Account Settings", this::showProfilePage);
-        navMenu.getChildren().addAll(overviewBtn, permsBtn, profileBtn);
+        navMenu.getChildren().addAll(permsBtn, profileBtn);
 
         if (currentUser instanceof Admin) {
             Button adminUsersBtn = createNavBtn("Manage Users (CRUD)", this::showAdminUsersPage);
@@ -176,8 +188,18 @@ public class MainLayoutView extends BorderPane {
     // --- Page 1: Polymorphic Role Dashboard ---
     private void showOverviewPage() {
         pageTitleLabel.setText("Overview Dashboard");
-        Node dashboardNode = RoleDashboardFactory.createView(currentUser, userService.getAllUsers().size());
+        Node dashboardNode = RoleDashboardFactory.createView(
+                currentUser,
+                userService.getAllUsers().size(),
+                menuService.getAllItems().size()
+        );
         contentArea.getChildren().setAll(dashboardNode);
+    }
+
+    // --- Page 1B: Member 2 Menu & Food Catalog ---
+    private void showMenuCatalogPage() {
+        pageTitleLabel.setText("Menu & Food Catalog");
+        contentArea.getChildren().setAll(new MenuCatalogView(menuService, currentUser));
     }
 
     // --- Page 2: Polymorphic Role & Permissions ---
