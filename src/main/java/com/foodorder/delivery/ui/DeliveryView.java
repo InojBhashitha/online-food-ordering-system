@@ -10,6 +10,7 @@ import com.foodorder.delivery.service.DeliveryService;
 import com.foodorder.order.model.Order;
 import com.foodorder.user.model.DeliveryRider;
 import com.foodorder.user.model.User;
+import com.foodorder.user.ui.ImageAssets;
 import com.foodorder.user.ui.RoleDashboardFactory;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -355,10 +356,14 @@ public class DeliveryView extends VBox {
 
         Card header = new Card();
         header.getStyleClass().add(Styles.ELEVATED_1);
-        header.setBody(new Tile(
+        Tile riderTile = new Tile(
                 "My Assigned Deliveries — " + currentUser.getName(),
                 "Confirm kitchen pickup first, then mark delivered at drop-off (Status lock enforced)"
-        ));
+        );
+        HBox.setHgrow(riderTile, Priority.ALWAYS);
+        HBox riderHero = new HBox(16, riderTile, ImageAssets.createRoundedBanner(ImageAssets.DELIVERY_RIDER, 175, 92, 10));
+        riderHero.setAlignment(Pos.CENTER_LEFT);
+        header.setBody(riderHero);
 
         VBox feedbackHolder = new VBox();
         VBox cardsHolder = new VBox(14);
@@ -459,10 +464,14 @@ public class DeliveryView extends VBox {
 
         Card header = new Card();
         header.getStyleClass().add(Styles.ELEVATED_1);
-        header.setBody(new Tile(
+        Tile trackTile = new Tile(
                 "Live Order Delivery Tracking",
                 "Track your assigned rider, vehicle plate, shipping tier, and real-time delivery stage"
-        ));
+        );
+        HBox.setHgrow(trackTile, Priority.ALWAYS);
+        HBox trackHero = new HBox(16, trackTile, ImageAssets.createRoundedBanner(ImageAssets.DELIVERY_RIDER, 175, 92, 10));
+        trackHero.setAlignment(Pos.CENTER_LEFT);
+        header.setBody(trackHero);
         box.getChildren().add(header);
 
         List<DeliveryAssignment> myDeliveries = deliveryService.getDeliveriesByCustomer(currentUser.getId());

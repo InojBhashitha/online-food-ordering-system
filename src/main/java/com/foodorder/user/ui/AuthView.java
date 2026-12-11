@@ -16,7 +16,7 @@ import javafx.scene.layout.*;
 import java.util.function.Consumer;
 
 /**
- * Clean AtlantaFX Authentication & Registration View.
+ * Clean AtlantaFX Split-Card Authentication & Registration View with Food Imagery.
  * Completely decoupled from User domain classes.
  */
 public class AuthView extends BorderPane {
@@ -63,12 +63,53 @@ public class AuthView extends BorderPane {
     }
 
     private Node createCenterContent() {
-        VBox container = new VBox(18);
-        container.setAlignment(Pos.CENTER);
-        container.setPadding(new Insets(24));
-        container.setMaxWidth(520);
+        // Left Showcase Column: Food Hero Photo + Highlights + Quick Demo Login
+        Card showcaseCard = new Card();
+        showcaseCard.getStyleClass().add(Styles.ELEVATED_1);
+        showcaseCard.setPrefWidth(390);
+        showcaseCard.setMaxWidth(390);
 
-        // Native AtlantaFX Segmented Pill Bar
+        Node heroPhoto = ImageAssets.createRoundedBanner(ImageAssets.HERO_BANNER, 354, 210, 10);
+
+        Label heroTitle = new Label("Fresh flavors delivered fast");
+        heroTitle.getStyleClass().add(Styles.TITLE_3);
+
+        Label heroDesc = new Label("Order gourmet burgers, woodfired pizza, Asian bowls, and combo feasts with live rider tracking.");
+        heroDesc.getStyleClass().addAll(Styles.TEXT_SMALL, Styles.TEXT_MUTED);
+        heroDesc.setWrapText(true);
+
+        HBox miniGallery = new HBox(10,
+                ImageAssets.createRoundedBanner(ImageAssets.BURGER, 111, 70, 8),
+                ImageAssets.createRoundedBanner(ImageAssets.PIZZA, 111, 70, 8),
+                ImageAssets.createRoundedBanner(ImageAssets.COMBO_MEAL, 111, 70, 8)
+        );
+        miniGallery.setAlignment(Pos.CENTER);
+
+        Label demoCaption = new Label("1-CLICK DEMO SIGN-IN");
+        demoCaption.getStyleClass().addAll(Styles.TEXT_CAPTION, Styles.TEXT_BOLD, Styles.TEXT_MUTED);
+
+        Button custDemo = createDemoBtn("Customer", "inoj@food.com", "pass123");
+        Button adminDemo = createDemoBtn("Admin", "admin@food.com", "admin123");
+        Button riderDemo = createDemoBtn("Rider", "rider@food.com", "rider123");
+
+        HBox demoBtns = new HBox(8, custDemo, adminDemo, riderDemo);
+        HBox.setHgrow(custDemo, Priority.ALWAYS);
+        HBox.setHgrow(adminDemo, Priority.ALWAYS);
+        HBox.setHgrow(riderDemo, Priority.ALWAYS);
+        custDemo.setMaxWidth(Double.MAX_VALUE);
+        adminDemo.setMaxWidth(Double.MAX_VALUE);
+        riderDemo.setMaxWidth(Double.MAX_VALUE);
+
+        VBox showcaseBody = new VBox(14,
+                heroPhoto,
+                new VBox(4, heroTitle, heroDesc),
+                miniGallery,
+                new Separator(),
+                new VBox(8, demoCaption, demoBtns)
+        );
+        showcaseCard.setBody(showcaseBody);
+
+        // Right Auth Form Card
         ToggleGroup modeGroup = new ToggleGroup();
         ToggleButton emailTab = createPillTab("Email Login", modeGroup, Styles.LEFT_PILL, true);
         ToggleButton otpTab = createPillTab("Phone + OTP", modeGroup, Styles.CENTER_PILL, false);
@@ -97,35 +138,18 @@ public class AuthView extends BorderPane {
             }
         });
 
-        Card mainCard = new Card();
-        mainCard.getStyleClass().add(Styles.ELEVATED_2);
+        Card authCard = new Card();
+        authCard.getStyleClass().add(Styles.ELEVATED_2);
+        authCard.setPrefWidth(480);
+        authCard.setMaxWidth(480);
         VBox cardBody = new VBox(20, pillSwitcher, new Separator(), formHost);
-        mainCard.setBody(cardBody);
+        authCard.setBody(cardBody);
 
-        // Clean Quick Demo Bar at Bottom
-        Card demoCard = new Card();
-        demoCard.getStyleClass().add(Styles.FLAT);
+        HBox splitRow = new HBox(24, showcaseCard, authCard);
+        splitRow.setAlignment(Pos.CENTER);
+        splitRow.setPadding(new Insets(24));
 
-        Label demoCaption = new Label("QUICK DEMO SIGN-IN");
-        demoCaption.getStyleClass().addAll(Styles.TEXT_CAPTION, Styles.TEXT_BOLD, Styles.TEXT_MUTED);
-
-        Button custDemo = createDemoBtn("Customer", "inoj@food.com", "pass123");
-        Button adminDemo = createDemoBtn("Admin", "admin@food.com", "admin123");
-        Button riderDemo = createDemoBtn("Rider", "rider@food.com", "rider123");
-
-        HBox demoBtns = new HBox(10, custDemo, adminDemo, riderDemo);
-        HBox.setHgrow(custDemo, Priority.ALWAYS);
-        HBox.setHgrow(adminDemo, Priority.ALWAYS);
-        HBox.setHgrow(riderDemo, Priority.ALWAYS);
-        custDemo.setMaxWidth(Double.MAX_VALUE);
-        adminDemo.setMaxWidth(Double.MAX_VALUE);
-        riderDemo.setMaxWidth(Double.MAX_VALUE);
-
-        demoCard.setBody(new VBox(8, demoCaption, demoBtns));
-
-        container.getChildren().addAll(mainCard, demoCard);
-
-        ScrollPane scroll = new ScrollPane(new StackPane(container));
+        ScrollPane scroll = new ScrollPane(new StackPane(splitRow));
         scroll.setFitToWidth(true);
         scroll.setFitToHeight(true);
         scroll.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
@@ -213,6 +237,7 @@ public class AuthView extends BorderPane {
 
         Button sendOtpBtn = new Button("Send OTP");
         sendOtpBtn.getStyleClass().add(Styles.BUTTON_OUTLINED);
+        sendOtpBtn.setMinWidth(Region.USE_PREF_SIZE);
 
         HBox phoneRow = new HBox(10, phoneField, sendOtpBtn);
         HBox.setHgrow(phoneField, Priority.ALWAYS);

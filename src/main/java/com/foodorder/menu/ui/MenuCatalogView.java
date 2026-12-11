@@ -9,6 +9,7 @@ import atlantafx.base.theme.Styles;
 import com.foodorder.menu.model.MenuItem;
 import com.foodorder.menu.service.MenuService;
 import com.foodorder.user.model.User;
+import com.foodorder.user.ui.ImageAssets;
 import com.foodorder.user.ui.RoleDashboardFactory;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -294,8 +295,14 @@ public class MenuCatalogView extends VBox {
 
         priceRow.getChildren().addAll(new Spacer(), createIdCaption(item.getId()));
 
-        VBox body = new VBox(10, topRow, new VBox(3, nameLbl, ruleLbl), new Separator(), priceRow);
-        card.setBody(body);
+        VBox detailsCol = new VBox(8, topRow, new VBox(3, nameLbl, ruleLbl), new Separator(), priceRow);
+        HBox.setHgrow(detailsCol, Priority.ALWAYS);
+
+        Node foodPhoto = ImageAssets.createRoundedBanner(ImageAssets.pathForMenuItem(item), 126, 104, 10);
+
+        HBox mediaCardLayout = new HBox(14, foodPhoto, detailsCol);
+        mediaCardLayout.setAlignment(Pos.CENTER_LEFT);
+        card.setBody(mediaCardLayout);
         return card;
     }
 

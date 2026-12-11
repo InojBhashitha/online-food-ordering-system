@@ -16,7 +16,7 @@ import javafx.scene.control.Separator;
 import javafx.scene.layout.*;
 
 /**
- * Separated UI Factory that renders the clean AtlantaFX dashboard
+ * Separated UI Factory that renders the clean AtlantaFX dashboard with food & delivery imagery
  * corresponding to the polymorphic user.getDashboardView() identifier.
  */
 public final class RoleDashboardFactory {
@@ -41,15 +41,31 @@ public final class RoleDashboardFactory {
 
         VBox root = new VBox(20);
 
-        // Hero Welcome Card
+        // Hero Welcome Card with Food Spread Photo
         Card heroCard = new Card();
         heroCard.getStyleClass().add(Styles.ELEVATED_1);
-        Tile heroTile = new Tile(
-                "Welcome back, " + user.getName(),
-                "Delivering to: " + address + "  •  Standard & 25-min Express delivery available"
+
+        Label welcomeTitle = new Label("Welcome back, " + user.getName());
+        welcomeTitle.getStyleClass().add(Styles.TITLE_2);
+
+        Label welcomeSub = new Label("Delivering to: " + address + "  •  Standard & 25-min Express delivery available");
+        welcomeSub.getStyleClass().add(Styles.TEXT_MUTED);
+        welcomeSub.setWrapText(true);
+
+        HBox badges = new HBox(8,
+                createBadge("CUSTOMER", Styles.BG_ACCENT_SUBTLE, Styles.ACCENT),
+                createBadge("PROMO: SAVE10", Styles.BG_SUCCESS_SUBTLE, Styles.SUCCESS)
         );
-        heroTile.setAction(createBadge("CUSTOMER", Styles.BG_ACCENT_SUBTLE, Styles.ACCENT));
-        heroCard.setBody(heroTile);
+
+        VBox heroText = new VBox(8, badges, welcomeTitle, welcomeSub);
+        heroText.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(heroText, Priority.ALWAYS);
+
+        Node heroImg = ImageAssets.createRoundedBanner(ImageAssets.HERO_BANNER, 230, 118, 12);
+
+        HBox heroBody = new HBox(20, heroText, heroImg);
+        heroBody.setAlignment(Pos.CENTER_LEFT);
+        heroCard.setBody(heroBody);
 
         // 3 Module Overview Cards
         HBox kpiRow = new HBox(16,
@@ -58,24 +74,42 @@ public final class RoleDashboardFactory {
                 createMetricCard("Live Tracking", customerDeliveryCount + " Deliveries", "Track rider & ETA in 'Delivery Tracking'")
         );
 
-        // Featured Cuisines Card
+        // Visual Featured Cuisines Photo Strip
         Card cuisinesCard = new Card();
         cuisinesCard.getStyleClass().add(Styles.ELEVATED_1);
-        cuisinesCard.setHeader(new Tile("Featured Categories", "Popular food & beverage picks available today"));
+        cuisinesCard.setHeader(new Tile("Featured Categories", "Freshly prepared meals & chilled beverages ready to order"));
 
-        VBox list = new VBox(8,
-                createItemRow("Gourmet Burgers & Combos", "Starting from LKR 950", "15% Combo Discount"),
-                new Separator(),
-                createItemRow("Woodfired Artisan Pizza", "Starting from LKR 1,850", "Hot & Fresh"),
-                new Separator(),
-                createItemRow("Asian Rice & Noodle Bowls", "Starting from LKR 1,100", "Chef Special"),
-                new Separator(),
-                createItemRow("Chilled Beverages & Shakes", "Starting from LKR 450", "Refreshing")
+        HBox photoTiles = new HBox(14,
+                createPhotoCategoryCard("Gourmet Burgers", "From LKR 950", "BESTSELLER", ImageAssets.BURGER),
+                createPhotoCategoryCard("Woodfired Pizza", "From LKR 1,850", "HOT & FRESH", ImageAssets.PIZZA),
+                createPhotoCategoryCard("Asian Bowls", "From LKR 1,100", "CHEF SPECIAL", ImageAssets.ASIAN_BOWL),
+                createPhotoCategoryCard("Drinks & Shakes", "From LKR 480", "CHILLED", ImageAssets.BEVERAGE)
         );
-        cuisinesCard.setBody(list);
+        cuisinesCard.setBody(photoTiles);
 
         root.getChildren().addAll(heroCard, kpiRow, cuisinesCard);
         return root;
+    }
+
+    private static Card createPhotoCategoryCard(String title, String price, String tag, String imagePath) {
+        Card tile = new Card();
+        tile.getStyleClass().addAll(Styles.FLAT, Styles.BG_SUBTLE);
+        HBox.setHgrow(tile, Priority.ALWAYS);
+        tile.setMaxWidth(Double.MAX_VALUE);
+
+        Node photo = ImageAssets.createRoundedBanner(imagePath, 165, 100, 10);
+
+        Label tagBadge = createBadge(tag, Styles.BG_ACCENT_SUBTLE, Styles.ACCENT);
+        Label nameLbl = new Label(title);
+        nameLbl.getStyleClass().add(Styles.TEXT_BOLD);
+
+        Label priceLbl = new Label(price);
+        priceLbl.getStyleClass().addAll(Styles.TEXT_SMALL, Styles.TEXT_MUTED);
+
+        VBox box = new VBox(8, photo, tagBadge, new VBox(2, nameLbl, priceLbl));
+        box.setAlignment(Pos.TOP_LEFT);
+        tile.setBody(box);
+        return tile;
     }
 
     // --- Admin Dashboard View ---
@@ -85,12 +119,21 @@ public final class RoleDashboardFactory {
 
         Card heroCard = new Card();
         heroCard.getStyleClass().add(Styles.ELEVATED_1);
-        Tile heroTile = new Tile(
-                "Administrator Overview — " + user.getName(),
-                "Full system privileges enabled across Users, Menu Catalog, Orders, and Rider Dispatch"
-        );
-        heroTile.setAction(createBadge("ADMIN ACCESS", Styles.BG_ACCENT_SUBTLE, Styles.ACCENT));
-        heroCard.setBody(heroTile);
+
+        Label title = new Label("Administrator Overview — " + user.getName());
+        title.getStyleClass().add(Styles.TITLE_2);
+        Label sub = new Label("Full system privileges enabled across Users, Menu Catalog, Orders, and Rider Dispatch.");
+        sub.getStyleClass().add(Styles.TEXT_MUTED);
+        sub.setWrapText(true);
+
+        VBox left = new VBox(8, createBadge("ADMIN ACCESS", Styles.BG_ACCENT_SUBTLE, Styles.ACCENT), title, sub);
+        left.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(left, Priority.ALWAYS);
+
+        Node banner = ImageAssets.createRoundedBanner(ImageAssets.HERO_BANNER, 215, 110, 12);
+        HBox heroRow = new HBox(20, left, banner);
+        heroRow.setAlignment(Pos.CENTER_LEFT);
+        heroCard.setBody(heroRow);
 
         HBox kpiRow = new HBox(16,
                 createMetricCard("Users & Catalog", totalUsersCount + " Users / " + totalMenuItemsCount + " Items", "Full User & Menu CRUD active"),
@@ -105,9 +148,9 @@ public final class RoleDashboardFactory {
         VBox rows = new VBox(8,
                 createStatusTile("Overloaded Authentication", "login(email, password) & login(phone, otp) active", "ONLINE", Styles.SUCCESS),
                 new Separator(),
-                createStatusTile("Encapsulated Security", "Private SHA-256 password hashing & field validation", "PROTECTED", Styles.ACCENT),
+                createStatusTile("Encapsulated Security", "Private SHA-256 password hashing & status transition locks", "PROTECTED", Styles.ACCENT),
                 new Separator(),
-                createStatusTile("Separated UI & Models", "Pure Java domain models decoupled from AtlantaFX UI", "CLEAN MVC", Styles.SUCCESS)
+                createStatusTile("Separated UI & Models", "Pure Java domain models decoupled from AtlantaFX UI & imagery", "CLEAN MVC", Styles.SUCCESS)
         );
         statusCard.setBody(rows);
 
@@ -134,8 +177,7 @@ public final class RoleDashboardFactory {
         refreshDesc.run();
 
         Label heading = new Label("Rider Dispatch Hub — " + user.getName());
-        heading.getStyleClass().add(Styles.TITLE_4);
-        VBox leftText = new VBox(4, heading, statusDesc);
+        heading.getStyleClass().add(Styles.TITLE_3);
 
         ToggleSwitch shiftToggle = new ToggleSwitch("Shift Online");
         shiftToggle.setSelected(rider == null || rider.isAvailable());
@@ -147,7 +189,17 @@ public final class RoleDashboardFactory {
             refreshDesc.run();
         });
 
-        HBox heroBody = new HBox(16, leftText, new Spacer(), shiftToggle);
+        VBox leftText = new VBox(8,
+                createBadge("DELIVERY FLEET", Styles.BG_SUCCESS_SUBTLE, Styles.SUCCESS),
+                heading,
+                statusDesc,
+                shiftToggle
+        );
+        HBox.setHgrow(leftText, Priority.ALWAYS);
+
+        Node riderIllus = ImageAssets.createRoundedBanner(ImageAssets.DELIVERY_RIDER, 220, 120, 12);
+
+        HBox heroBody = new HBox(20, leftText, riderIllus);
         heroBody.setAlignment(Pos.CENTER_LEFT);
         heroCard.setBody(heroBody);
 
